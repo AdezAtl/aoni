@@ -1,13 +1,11 @@
-import team from '../assets/team_photo.jpg'
 import { CONTACT_EMAIL, PHONE_DISPLAY, WHATSAPP_URL } from '../lib/contact'
 import { Arrow } from './Arrow'
 import './Contact.css'
 
-/** Closing call to action, over the team photo. */
+/** Closing call to action, over an accent glow. */
 export function Contact() {
   return (
     <section id="contact" className="join" aria-labelledby="contact-title">
-      <img src={team} alt="The Aoni team" loading="lazy" />
       <span className="mono mark accent">Contact · We reply within two business days</span>
       <h2 id="contact-title">
         Let's build

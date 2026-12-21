@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import lab from '../assets/hero-lab.jpg'
 import office from '../assets/office.jpg'
-import team from '../assets/team_photo.jpg'
 import jut from '../assets/jut-phones.jpg'
 import { Arrow } from './Arrow'
 import './Process.css'
@@ -9,12 +8,12 @@ import './Process.css'
 const stages = [
   { name: 'Problem', milestone: 'Validated problem statement', img: lab, pos: '35% 60%' },
   { name: 'Idea / Solution', milestone: 'Concept and technical scope blueprint', img: office, pos: '50% 50%' },
-  { name: 'Planning', milestone: 'Project schedule and resource allocation', img: team, pos: '50% 30%' },
+  { name: 'Planning', milestone: 'Project schedule and resource allocation', img: office, pos: '85% 40%' },
   { name: 'Design', milestone: 'Approved design system and assets', img: office, pos: '20% 50%' },
   { name: 'Development', milestone: 'Functional staging release', img: lab, pos: '60% 40%' },
   { name: 'Testing', milestone: 'Tested offline and on slow networks, ready to launch', img: lab, pos: '80% 50%' },
   { name: 'Launch', milestone: 'Pilot rollout to the first verified users', img: jut, pos: '50% 50%' },
-  { name: 'User feedback', milestone: 'Field feedback report', img: team, pos: '50% 60%' },
+  { name: 'User feedback', milestone: 'Field feedback report', img: lab, pos: '20% 50%' },
   { name: 'Improvement', milestone: 'Ongoing sprints shaped by real-world use', img: office, pos: '70% 50%' },
 ]
 
