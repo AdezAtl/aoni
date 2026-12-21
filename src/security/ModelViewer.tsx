@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { enhanceDroneMaterials } from './droneMaterials'
 
 type Props = {
   /** URL of a .glb file, e.g. /models/overwatch.glb */
@@ -67,7 +68,9 @@ export function ModelViewer({
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
       renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.1
+      renderer.toneMappingExposure = 1.05
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
       const scene = new THREE.Scene()
       const pmrem = new THREE.PMREMGenerator(renderer)
@@ -75,7 +78,13 @@ export function ModelViewer({
       scene.environment = envMap
       const key = new THREE.DirectionalLight(0xffffff, 2.4)
       key.position.set(4, 7, 3)
+      key.castShadow = true
+      key.shadow.mapSize.set(1024, 1024)
+      key.shadow.radius = 6
+      key.shadow.bias = -0.0005
+      key.shadow.normalBias = 0.02
       scene.add(key)
+      scene.add(key.target)
       const rim = new THREE.DirectionalLight(rimColor, 1.6)
       rim.position.set(-6, 1, -5)
       scene.add(rim)
@@ -85,6 +94,8 @@ export function ModelViewer({
       controls.enableDamping = true
       controls.enablePan = false
       controls.enableZoom = false // keep page scrolling natural
+      // On phones, let a vertical swipe scroll the page; a sideways drag rotates.
+      canvas.style.touchAction = 'pan-y'
       controls.autoRotate = !reduce.matches
       controls.autoRotateSpeed = 0.8
       const onMotionPref = () => {
@@ -109,6 +120,7 @@ export function ModelViewer({
       })
       vis.observe(el)
 
+      let disposeMaterials: (() => void) | undefined
       let frame = 0
       const tick = () => {
         frame = requestAnimationFrame(tick)
@@ -123,6 +135,7 @@ export function ModelViewer({
         vis.disconnect()
         reduce.removeEventListener('change', onMotionPref)
         controls.dispose()
+        disposeMaterials?.()
         envMap.dispose()
         pmrem.dispose()
         scene.traverse((obj) => {
@@ -137,11 +150,37 @@ export function ModelViewer({
         (gltf) => {
           if (disposed) return
           const model = gltf.scene
+          disposeMaterials = enhanceDroneMaterials(THREE, model)
           scene.add(model)
           const box = new THREE.Box3().setFromObject(model)
           const center = box.getCenter(new THREE.Vector3())
           const size = box.getSize(new THREE.Vector3())
+          const span = Math.max(size.x, size.y, size.z)
           const dist = Math.max(size.x, size.z) * distance
+
+          // Soft contact shadow on an invisible floor just under the aircraft.
+          const floor = new THREE.Mesh(
+            new THREE.PlaneGeometry(span * 6, span * 6),
+            new THREE.ShadowMaterial({ opacity: 0.22 }),
+          )
+          floor.rotation.x = -Math.PI / 2
+          floor.position.set(center.x, box.min.y - span * 0.02, center.z)
+          floor.receiveShadow = true
+          scene.add(floor)
+          const cam = key.shadow.camera
+          cam.left = cam.bottom = -span
+          cam.right = cam.top = span
+          cam.near = 0.1
+          cam.far = span * 20
+          key.position.set(center.x + span * 0.6, center.y + span * 3, center.z + span * 0.4)
+          key.target.position.copy(center)
+          cam.updateProjectionMatrix()
+
+          // A tight depth range keeps close surfaces from flickering,
+          // especially on phones with lower depth precision.
+          camera.near = dist / 50
+          camera.far = dist * 10
+          camera.updateProjectionMatrix()
           const az = THREE.MathUtils.degToRad(azimuth)
           const el2 = THREE.MathUtils.degToRad(elevation)
           camera.position.set(
