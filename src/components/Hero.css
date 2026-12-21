@@ -221,3 +221,94 @@
     display: none;
   }
 }
+
+/* ---- Motion ---------------------------------------------------------- */
+
+/* Headline rises in word by word once the intro has lifted. */
+.js .hero h1.split span {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.45em);
+  transition:
+    opacity 0.8s var(--ease),
+    filter 0.8s var(--ease),
+    transform 0.9s var(--ease);
+  transition-delay: calc(var(--i) * 70ms + 80ms);
+}
+.js.intro-done .hero h1.split span {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* The console tilts towards the pointer (set by lib/fx.ts) and catches a highlight. */
+.console {
+  transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease);
+  will-change: transform;
+}
+.console .sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.07), transparent 60%);
+}
+
+/* Widgets drop in one after the other, then float gently. */
+.js .console .widget {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity 0.8s var(--ease),
+    translate 0.9s var(--ease);
+}
+.js.intro-done .console .widget {
+  opacity: 1;
+  translate: 0 0;
+}
+.js.intro-done .console .widget.job {
+  transition-delay: 0.7s;
+  animation: float 7s ease-in-out 1.6s infinite;
+}
+.js.intro-done .console .widget.telemetry {
+  transition-delay: 1s;
+  animation: float 8s ease-in-out 2s infinite reverse;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.widget.job .ok {
+  transition: background 0.4s, color 0.4s;
+}
+.widget.job .ok.wait {
+  color: #7a7974;
+  background: #ebe9e4;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+.widget.telemetry b::first-letter {
+  animation: blink 1.4s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero h1.split span,
+  .js .console .widget {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    translate: none;
+    animation: none !important;
+  }
+  .console {
+    transform: none;
+  }
+}

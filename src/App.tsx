@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { Intro } from './components/Intro'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { Standards } from './components/Standards'
@@ -11,6 +13,7 @@ import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
 import { ROUTES } from './lib/contact'
 import { useReveal } from './lib/useReveal'
+import { startFx } from './lib/fx'
 
 const links = [
   { label: 'What we do', href: '#about' },
@@ -21,8 +24,10 @@ const links = [
 
 function App() {
   useReveal()
+  useEffect(() => startFx(), [])
   return (
     <>
+      <Intro />
       <a className="skip" href="#main">
         Skip to content
       </a>

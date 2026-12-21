@@ -1,0 +1,80 @@
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(50% 50% at 50% 60%, rgba(215, 78, 27, 0.16), transparent 70%),
+    var(--bg);
+  transition:
+    clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1),
+    opacity 0.9s var(--ease);
+  clip-path: inset(0 0 0 0);
+}
+.intro-screen.leaving {
+  clip-path: inset(0 0 100% 0);
+}
+.intro-inner {
+  width: min(520px, 84vw);
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.5s;
+}
+.intro-screen.leaving .intro-inner {
+  transform: translateY(-60px);
+  opacity: 0;
+}
+.intro-logo {
+  height: 48px;
+  width: auto;
+  margin-bottom: 44px;
+  animation: intro-pulse 1.6s var(--ease) both;
+}
+@keyframes intro-pulse {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.92);
+  }
+}
+.intro-inner ul {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  font-size: clamp(13px, 1.2vw, 15px);
+  color: var(--faint);
+}
+.intro-inner li {
+  transition: color 0.25s;
+}
+.intro-inner li.on {
+  color: var(--fg);
+}
+.intro-inner li:last-child.on {
+  color: var(--accent-hover);
+}
+.intro-inner .tick {
+  display: inline-block;
+  width: 1.4em;
+  color: var(--accent);
+}
+.intro-bar {
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.intro-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.33s var(--ease);
+  box-shadow: 0 0 18px var(--accent);
+}
+.skip-hint {
+  display: block;
+  margin-top: 28px;
+  color: var(--faint);
+  font-size: 11px;
+}
