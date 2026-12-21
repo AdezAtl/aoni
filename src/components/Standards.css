@@ -1,198 +1,60 @@
-/* Standards Section — Disciplined Architectural Layout */
-
-.standards-section {
-  background-color: var(--color-bg);
+.what {
+  padding: clamp(100px, 12vw, 170px) var(--pad);
 }
-
-/* Callout Box */
-.standards-callout {
-  position: relative;
-  background-color: var(--color-dark);
-  border: 1px solid var(--color-dark-border);
-  border-radius: var(--radius);
-  padding: var(--space-6) var(--space-5);
-  margin-bottom: var(--space-6);
-  overflow: hidden;
-}
-
-.standards-callout-border {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 4px;
-  background-color: var(--color-accent);
-}
-
-.standards-callout-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.standards-quote {
-  font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-  color: var(--color-text-inverse);
-  font-style: normal;
-}
-
-.standards-attribution {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 0.8125rem;
-  color: var(--color-text-inverse-muted);
-}
-
-.standards-divider-dot {
-  color: var(--color-dark-border);
-}
-
-/* 3 Pillars Grid */
-.standards-grid {
+.fields {
+  max-width: 1328px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
-
-@media (min-width: 768px) {
-  .standards-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.standards-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-5);
+.field {
+  background: var(--card);
+  border-radius: 10px;
+  padding: clamp(28px, 3vw, 44px);
   display: flex;
   flex-direction: column;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  gap: 14px;
+  transition: background-color 0.3s;
 }
-
-.standards-card:hover {
-  border-color: var(--color-border-focus);
-  background-color: #fafbfc;
+.field:hover {
+  background: var(--card-hover);
 }
-
-.standards-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+.field .mono {
+  color: var(--faint);
 }
-
-.standards-num {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--color-accent);
+.field svg {
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
 }
-
-.standards-card-title {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
+.field h3 {
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-3);
+  letter-spacing: -0.025em;
+  margin-top: 18px;
 }
-
-.standards-card-desc {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
+.field p {
+  margin: 0;
+  color: var(--dim);
+  font-size: 16px;
   flex: 1;
-  margin-bottom: var(--space-5);
 }
-
-.standards-card-footer {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.field .btn {
+  align-self: flex-start;
+  margin-top: 18px;
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s;
 }
-
-.standards-metric-label {
-  font-size: 0.75rem;
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.field .btn:hover {
+  background: var(--accent);
 }
-
-.standards-metric-value {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-/* Institutional Foundation Strip */
-.standards-foundation-strip {
-  display: grid;
-  grid-template-columns: 1fr;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-@media (min-width: 640px) {
-  .standards-foundation-strip {
-    grid-template-columns: repeat(2, 1fr);
+@media (max-width: 860px) {
+  .fields {
+    grid-template-columns: 1fr;
   }
-}
-
-@media (min-width: 1024px) {
-  .standards-foundation-strip {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.foundation-item {
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-@media (min-width: 640px) {
-  .foundation-item:nth-child(odd) {
-    border-right: 1px solid var(--color-border);
-  }
-}
-
-@media (min-width: 1024px) {
-  .foundation-item {
-    border-bottom: none;
-    border-right: 1px solid var(--color-border);
-  }
-  .foundation-item:last-child {
-    border-right: none;
-  }
-}
-
-.foundation-label {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
-}
-
-.foundation-value {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
 }

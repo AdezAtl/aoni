@@ -1,201 +1,35 @@
-/* Contact Terminal Section */
-
-.contact-section {
-  background-color: var(--color-surface);
-}
-
-.contact-grid-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
-}
-
-@media (min-width: 1024px) {
-  .contact-grid-layout {
-    grid-template-columns: 1fr 1.8fr;
-    align-items: flex-start;
-  }
-}
-
-/* Meta Col */
-.contact-meta-card {
-  padding: var(--space-5);
+.join {
+  position: relative;
+  min-height: 88svh;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  background-color: var(--color-bg);
-}
-
-.contact-meta-header {
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.contact-meta-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.contact-meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.meta-item-label {
-  font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
-}
-
-.meta-item-value {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.contact-email-link {
-  color: var(--color-accent);
-  transition: color var(--transition-fast);
-}
-
-.contact-email-link:hover {
-  text-decoration: underline;
-  color: var(--color-accent-hover);
-}
-
-.status-active-text {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: #027a48;
-}
-
-.contact-meta-footer {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.contact-notice-text {
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--color-text-muted);
-}
-
-/* Terminal Form Container */
-.terminal-container {
-  overflow: hidden;
-  background-color: var(--color-surface);
-}
-
-.terminal-tab-bar {
-  display: flex;
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface-subtle);
-}
-
-.terminal-tab {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  font-family: var(--font-heading);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  text-align: center;
-}
-
-.terminal-tab:hover {
-  color: var(--color-text-primary);
-  background-color: #fafbfc;
-}
-
-.terminal-tab.active {
-  color: var(--color-accent);
-  background-color: var(--color-surface);
-  border-bottom-color: var(--color-accent);
-}
-
-.terminal-form-body {
-  padding: var(--space-5);
-}
-
-.terminal-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.form-row-2 {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-
-@media (min-width: 640px) {
-  .form-row-2 {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.form-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  justify-content: flex-end;
   align-items: flex-start;
-  padding-top: var(--space-2);
+  padding: 0 var(--pad) clamp(40px, 6vw, 72px);
+  overflow: hidden;
 }
-
-@media (min-width: 640px) {
-  .form-actions {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+.join > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
 }
-
-/* Success Card */
-.terminal-success-card {
-  padding: var(--space-6) var(--space-4);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
+.join::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(5, 5, 5, 0.25) 30%, rgba(5, 5, 5, 0.55) 55%, rgba(5, 5, 5, 0.92) 100%);
 }
-
-.success-badge {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  background-color: #ecfdf3;
-  color: #027a48;
-  border: 1px solid #a6f4c5;
-  border-radius: var(--radius-xs);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+.join > :not(img) {
+  position: relative;
+  z-index: 2;
 }
-
-.success-title {
-  font-family: var(--font-heading);
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.success-message {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  max-width: 480px;
-  margin-bottom: var(--space-2);
+.join h2 {
+  font-size: clamp(56px, 8.4vw, 136px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  margin: 20px 0 40px;
 }

@@ -1,99 +1,55 @@
-/* Snapshot Section */
-
-.snapshot-section {
-  background-color: var(--color-bg);
-}
-
-/* Executive Snapshot Overview Card */
-.snapshot-overview-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
-}
-
-.snapshot-card-header {
+.bleed {
+  position: relative;
+  min-height: 92svh;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--color-surface-subtle);
-  border-bottom: 1px solid var(--color-border);
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  justify-content: center;
+  text-align: center;
+  padding: 120px var(--pad);
+  overflow: hidden;
 }
-
-.snapshot-stage-tag {
-  font-family: var(--font-body);
-  font-size: 0.6875rem;
+.bleed > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bleed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--bg), rgba(5, 5, 5, 0.45) 25%, rgba(5, 5, 5, 0.5) 75%, var(--bg));
+}
+.bleed figure {
+  position: relative;
+  z-index: 2;
+  max-width: 1080px;
+  margin: 0;
+}
+.bleed blockquote {
+  margin: 22px 0 0;
+  font-size: clamp(32px, 4vw, 60px);
+  line-height: 1.1;
   font-weight: 600;
-  color: var(--color-accent);
-  background-color: var(--color-accent-subtle);
-  border: 1px solid var(--color-accent-border);
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: -0.04em;
 }
-
-.snapshot-metrics-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1px;
-  background-color: var(--color-border);
+.bleed figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  text-align: left;
+  font-size: 15px;
 }
-
-@media (min-width: 640px) {
-  .snapshot-metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.bleed figcaption img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
 }
-
-@media (min-width: 1024px) {
-  .snapshot-metrics-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.snapshot-item {
-  background-color: var(--color-surface);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.snapshot-item-label {
-  font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  letter-spacing: 0.05em;
-}
-
-.snapshot-item-value {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.35;
-}
-
-.snapshot-card-footer {
-  padding: var(--space-4);
-  background-color: var(--color-surface-subtle);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.snapshot-ambition-text {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--color-text-primary);
-  font-style: normal;
+.bleed figcaption small {
+  display: block;
+  font-size: 15px;
+  color: #bdbcb7;
 }

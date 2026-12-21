@@ -1,79 +1,41 @@
 import logoLight from '../assets/logo-light.png'
+import { CONTACT_EMAIL, JUT_WAITLIST_URL, PHONE_DISPLAY, ROUTES, WHATSAPP_URL } from '../lib/contact'
 import './Footer.css'
 
 export function Footer() {
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-top-grid">
-          {/* Brand & Mission Col */}
-          <div className="footer-brand-col">
-            <a href="#overview" className="footer-logo-link" aria-label="Aoni Ltd Home">
-              <img src={logoLight} alt="Aoni Ltd" className="footer-logo" />
-            </a>
-            <p className="footer-brand-mission">
-              &ldquo;Build technology that works where it&apos;s needed most.&rdquo;
-            </p>
-            <p className="footer-brand-desc">
-              Practical software and physical devices engineered to hold up under real Nigerian operating
-              conditions: power cuts, patchy bandwidth, and real budgets.
-            </p>
-          </div>
-
-          {/* Core Navigation */}
-          <div className="footer-col">
-            <h4 className="footer-col-title">Architecture</h4>
-            <ul className="footer-nav-list">
-              <li>
-                <a href="#overview">Overview & Metrics</a>
-              </li>
-              <li>
-                <a href="#standards">Engineering Standards</a>
-              </li>
-              <li>
-                <a href="#roadmap">Two-Dimensional Matrix</a>
-              </li>
-              <li>
-                <a href="#process">Development Cycle</a>
-              </li>
-              <li>
-                <a href="#terminal">Waitlist & Inquiries</a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Institutional Compliance */}
-          <div className="footer-col">
-            <h4 className="footer-col-title">Contact &amp; Location</h4>
-            <div className="footer-governance-item">
-              <span className="footer-gov-label">Headquarters</span>
-              <span className="footer-gov-val">Benin City, Edo State, Nigeria</span>
-            </div>
-            <div className="footer-governance-item">
-              <span className="footer-gov-label">Email</span>
-              <a href="mailto:hello@aoniltd.com" className="footer-gov-val footer-gov-link">
-                hello@aoniltd.com
-              </a>
-            </div>
-            <div className="footer-governance-item">
-              <span className="footer-gov-label">WhatsApp &amp; Phone</span>
-              <a href="https://wa.me/2347000822357" target="_blank" rel="noreferrer" className="footer-gov-val footer-gov-link">
-                07000822357
-              </a>
-            </div>
-            <div className="footer-governance-item">
-              <span className="footer-gov-label">Response Time</span>
-              <span className="footer-gov-val">We reply within two business days.</span>
-            </div>
-          </div>
+    <footer className="site-footer">
+      <div className="cols">
+        <div className="about">
+          <img src={logoLight} alt="Aoni" width={84} height={24} />
+          <p>Technology that works where it's needed most. Built in Benin City, Nigeria.</p>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="footer-bottom-bar">
-          <div className="footer-copyright">
-            <p>© {new Date().getFullYear()} Aoni Ltd. All rights reserved.</p>
-          </div>
+        <nav className="col" aria-label="Company">
+          <span className="mono">Company</span>
+          <a href={`${ROUTES.home}#about`}>What we do</a>
+          <a href={`${ROUTES.home}#process`}>How we build</a>
+          <a href={`${ROUTES.home}#sectors`}>Sectors</a>
+        </nav>
+        <nav className="col" aria-label="Products">
+          <span className="mono">Products</span>
+          <a href={JUT_WAITLIST_URL} rel="noopener">
+            JUT
+          </a>
+          <a href={ROUTES.drones}>Aoni Security</a>
+          <a href={ROUTES.dossier}>Request the dossier</a>
+        </nav>
+        <div className="col">
+          <span className="mono">Contact</span>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <a href={WHATSAPP_URL} rel="noopener">
+            {PHONE_DISPLAY}
+          </a>
+          <span>Benin City, Edo State</span>
         </div>
+      </div>
+      <div className="base mono">
+        <span>© {new Date().getFullYear()} Aoni Ltd · Federal Republic of Nigeria</span>
+        <span>Engineered by Aoni</span>
       </div>
     </footer>
   )

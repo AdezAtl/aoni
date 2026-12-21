@@ -1,0 +1,74 @@
+.feats {
+  padding: clamp(90px, 11vw, 160px) var(--pad);
+}
+.feats h2 {
+  margin-bottom: clamp(56px, 8vw, 120px);
+}
+.feat-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.feat-grid li {
+  position: relative;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  aspect-ratio: 1.35 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  transition: background-color 0.3s;
+}
+.feat-grid svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--dim);
+  transition: color 0.3s;
+}
+.feat-grid li:hover {
+  background: var(--bg-2);
+}
+.feat-grid li:hover svg {
+  color: var(--accent);
+}
+.feat-grid .detail {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  font-size: 13px;
+  color: var(--dim);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.feat-grid li:hover .detail {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 860px) {
+  .feat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feat-grid li {
+    aspect-ratio: auto;
+    min-height: 150px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .feat-grid .detail {
+    position: static;
+    opacity: 1;
+    transform: none;
+  }
+}

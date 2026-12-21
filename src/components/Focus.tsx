@@ -1,137 +1,84 @@
-import { useState } from 'react'
+import { ROUTES } from '../lib/contact'
 import './Focus.css'
 
-interface DimensionItem {
-  id: string
+type Sector = {
   title: string
-  scope: string
-  operatingStandard: string
+  body: string
+  status: string
+  active: boolean
+  link?: { label: string; href: string }
 }
 
-const techDepth: DimensionItem[] = [
+const sectors: Sector[] = [
   {
-    id: 'tech-1',
-    title: '1. Software & Mobile Applications',
-    scope:
-      'Consumer-facing and operations software tailored for Nigerian realities: offline caching, minimal bundle sizes, and resilient local data sync. Spearheaded by JUT.',
-    operatingStandard: 'Production testing, mobile-first design, direct user-problem solving.',
+    title: 'Technology & digital services',
+    body: 'The proving ground for our systems, team and engineering standards. First execution: the JUT artisan marketplace.',
+    status: 'Active',
+    active: true,
   },
   {
-    id: 'tech-2',
-    title: '2. Advanced Technology Solutions',
-    scope:
-      'Backend infrastructure, verification protocols, and distributed service layers that power multi-party commerce and workflow coordination across high-latency environments.',
-    operatingStandard: 'Fault-tolerant distributed logic, secure transactional verification.',
+    title: 'Security & aerial systems',
+    body: 'Unmanned aircraft for perimeter security, infrastructure monitoring and rapid response, designed to be built and repaired here.',
+    status: 'In development',
+    active: true,
+    link: { label: 'Explore Aoni Security ↗', href: ROUTES.drones },
   },
   {
-    id: 'tech-3',
-    title: '3. Physical Technology & Hardware',
-    scope:
-      'Dedicated physical devices and embedded systems engineered to operate under continuous power volatility, thermal stress, and dusty environments. "Engineered by Aoni" stamped on durable hardware.',
-    operatingStandard: 'Low-power microcontrollers, solar/battery integration, physical endurance.',
-  },
-]
-
-const sectorBreadth: DimensionItem[] = [
-  {
-    id: 'sector-1',
-    title: 'Technology & Digital Services',
-    scope:
-      'The foundational proving ground for Aoni’s systems, team coordination, and engineering standards. First execution: JUT artisan marketplace.',
-    operatingStandard: 'Established team, ongoing product development and testing.',
+    title: 'Education & practical skills',
+    body: 'Tools for vocational training, technical certification and access to learning.',
+    status: 'Future',
+    active: false,
   },
   {
-    id: 'sector-2',
-    title: 'Education & Practical Skills',
-    scope:
-      'Developing structured tools and systems to address critical bottlenecks in practical vocational training, technical certification, and learning access.',
-    operatingStandard: 'Subject to dedicated operational unit establishment when justified.',
+    title: 'Healthcare & clinical access',
+    body: 'Workflow and logistics systems for faster diagnostics, better patient records and reliable supply in local clinics.',
+    status: 'Future',
+    active: false,
   },
   {
-    id: 'sector-3',
-    title: 'Healthcare & Clinical Access',
-    scope:
-      'Exploring workflow infrastructure and logistics solutions that improve diagnostic turnaround, patient records, and supply reliability in local clinics.',
-    operatingStandard: 'Rigorous regulatory review, privacy compliance, and health sector alignment.',
-  },
-  {
-    id: 'sector-4',
-    title: 'Legal Services & Institutional Compliance',
-    scope:
-      'Software and operational systems that streamline commercial agreements, regulatory filings, and dispute mitigation for small enterprises and independent contractors.',
-    operatingStandard: 'In-house legal oversight and institutional governance integration.',
+    title: 'Legal & compliance',
+    body: 'Systems that simplify agreements, regulatory filings and dispute resolution for small businesses and contractors.',
+    status: 'Future',
+    active: false,
   },
 ]
 
+/** Sectors: where Aoni is going, including the new security sector. */
 export function Focus() {
-  const [activeVector, setActiveVector] = useState<'depth' | 'breadth'>('depth')
-
-  const items = activeVector === 'depth' ? techDepth : sectorBreadth
-
   return (
-    <section id="roadmap" className="section focus-section">
-      <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Growing deeper in technology, wider across sectors.</h2>
-          <p className="section-lead">
-            Technology is Aoni&apos;s starting point, not its boundary. Our long-term trajectory is
-            viewed across two independent vectors: technical depth from software to hardware, and
-            sector breadth from technology to essential societal systems.
+    <section id="sectors" className="sectors-band" aria-labelledby="sectors-title">
+      <div className="wrap">
+        <div className="head reveal">
+          <h2 id="sectors-title" className="h-l">
+            Deeper in technology.
+            <br />
+            <span className="grey">Wider across sectors.</span>
+          </h2>
+          <p>
+            Future sectors are long-term direction, not established units. Each becomes a department only when scale,
+            revenue and operations justify it.
           </p>
         </div>
-
-        {/* Vector Selection Controls */}
-        <div className="vector-switcher-container">
-          <div className="vector-switcher" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeVector === 'depth'}
-              className={`vector-tab ${activeVector === 'depth' ? 'active' : ''}`}
-              onClick={() => setActiveVector('depth')}
-            >
-              <span className="vector-tab-title">Vector A: Technology Depth</span>
-              <span className="vector-tab-sub">Software → Advanced Solutions → Physical Hardware</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeVector === 'breadth'}
-              className={`vector-tab ${activeVector === 'breadth' ? 'active' : ''}`}
-              onClick={() => setActiveVector('breadth')}
-            >
-              <span className="vector-tab-title">Vector B: Sector Breadth</span>
-              <span className="vector-tab-sub">Technology → Education → Healthcare → Legal</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Vector Items Display */}
-        <div className="vector-matrix-grid">
-          {items.map((item) => (
-            <div key={item.id} className="vector-item-card">
-              <h3 className="vector-item-title">{item.title}</h3>
-              <p className="vector-item-scope">{item.scope}</p>
-              <div className="vector-item-footer">
-                <span className="vector-footer-label">How we build it:</span>
-                <span className="vector-footer-value">{item.operatingStandard}</span>
+        <ol className="sectors">
+          {sectors.map((sector, i) => (
+            <li key={sector.title} className="sector reveal">
+              <span className="n mono">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{sector.title}</h3>
+                {sector.link && (
+                  <a className="go" href={sector.link.href}>
+                    {sector.link.label}
+                  </a>
+                )}
               </div>
-            </div>
+              <p>{sector.body}</p>
+              <span className={`tag mono${sector.active ? ' on' : ''}`}>
+                {sector.active ? '● ' : ''}
+                {sector.status}
+              </span>
+            </li>
           ))}
-        </div>
-
-        {/* Explicit Strategic Notice from Document */}
-        <div className="roadmap-notice-box">
-          <div className="roadmap-notice-icon">ℹ</div>
-          <div>
-            <h4 className="roadmap-notice-title">Strategic Governance Note</h4>
-            <p className="roadmap-notice-text">
-              Future sectors are part of Aoni&apos;s long-term direction and should not currently be
-              treated as established Aoni business units. They will be formally constituted as independent
-              departments only when project scale, revenue, and operational necessities warrant them.
-            </p>
-          </div>
-        </div>
+        </ol>
       </div>
     </section>
   )

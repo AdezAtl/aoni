@@ -1,141 +1,63 @@
 import { useState } from 'react'
+import lab from '../assets/hero-lab.jpg'
+import office from '../assets/office.jpg'
+import team from '../assets/team_photo.jpg'
+import jut from '../assets/jut-phones.jpg'
+import { Arrow } from './Arrow'
 import './Process.css'
 
-interface LifecycleStage {
-  step: string
-  name: string
-  focus: string
-  deliverable: string
-}
-
-// Section 11 of Internal Overview: Exact 9-step product development cycle
-const lifecycleStages: LifecycleStage[] = [
-  {
-    step: '01',
-    name: 'Problem',
-    focus: 'Identify meaningful problems within different areas of society that matter in the environments where products are used.',
-    deliverable: 'Validated Problem Statement',
-  },
-  {
-    step: '02',
-    name: 'Idea / Solution',
-    focus: 'Develop practical solutions designed to be reliable and suited to real-world Nigerian conditions: power gaps, patchy networks, and real budgets.',
-    deliverable: 'Concept & Technical Scope Blueprint',
-  },
-  {
-    step: '03',
-    name: 'Planning',
-    focus: 'Define development timeline, break work into tasks, assign functional responsibilities, and schedule milestones.',
-    deliverable: 'Project Schedule & Resource Allocation',
-  },
-  {
-    step: '04',
-    name: 'Design',
-    focus: 'Create application visual assets, brand identity, and intuitive UI elements with strict visual consistency and zero cognitive bloat.',
-    deliverable: 'Figma System & Approved Design Assets',
-  },
-  {
-    step: '05',
-    name: 'Development',
-    focus: 'Build frontend and backend functionality, integrate required APIs, optimize performance, and maintain clean, organized code.',
-    deliverable: 'Functional Staging Release',
-  },
-  {
-    step: '06',
-    name: 'Testing',
-    focus: 'Coordinate functionality testing, bug fixing, offline caching validation, and performance under constrained network conditions.',
-    deliverable: 'QA Verification & Launch Readiness Sign-Off',
-  },
-  {
-    step: '07',
-    name: 'Launch',
-    focus: 'Execute pilot deployment, prepare market awareness campaigns, and onboard initial cohort of verified clients and artisans.',
-    deliverable: 'Production Rollout in Lagos Trade Hubs',
-  },
-  {
-    step: '08',
-    name: 'User Feedback',
-    focus: 'Gather real-world user feedback from clients and artisans to understand practical field behavior and friction points.',
-    deliverable: 'User Telemetry & Field Feedback Dossier',
-  },
-  {
-    step: '09',
-    name: 'Improvement',
-    focus: 'Continuously iterate, refine product performance, and harden features based on documented real-world use.',
-    deliverable: 'Iterative Product Sprint & Hardening',
-  },
+const stages = [
+  { name: 'Problem', milestone: 'Validated problem statement', img: lab, pos: '35% 60%' },
+  { name: 'Idea / Solution', milestone: 'Concept and technical scope blueprint', img: office, pos: '50% 50%' },
+  { name: 'Planning', milestone: 'Project schedule and resource allocation', img: team, pos: '50% 30%' },
+  { name: 'Design', milestone: 'Approved design system and assets', img: office, pos: '20% 50%' },
+  { name: 'Development', milestone: 'Functional staging release', img: lab, pos: '60% 40%' },
+  { name: 'Testing', milestone: 'Tested offline and on slow networks, ready to launch', img: lab, pos: '80% 50%' },
+  { name: 'Launch', milestone: 'Pilot rollout to the first verified users', img: jut, pos: '50% 50%' },
+  { name: 'User feedback', milestone: 'Field feedback report', img: team, pos: '50% 60%' },
+  { name: 'Improvement', milestone: 'Ongoing sprints shaped by real-world use', img: office, pos: '70% 50%' },
 ]
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** How we build: the nine-stage development cycle. */
 export function Process() {
-  const [selectedStage, setSelectedStage] = useState<number>(0) // Default to Problem
+  const [current, setCurrent] = useState(0)
+  const stage = stages[current]
 
   return (
-    <section id="process" className="section process-section">
-      <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Our development cycle.</h2>
-          <p className="section-lead">This product-development cycle guides how we build products at Aoni, from the first spark of an idea to real-world deployment.
-          </p>
-        </div>
-
-        <div className="lifecycle-container">
-          {/* 9-Node Stepper */}
-          <div className="lifecycle-stepper" role="list">
-            {lifecycleStages.map((s, idx) => (
-              <button
-                key={s.step}
-                type="button"
-                className={`stepper-node ${selectedStage === idx ? 'active' : ''}`}
-                onClick={() => setSelectedStage(idx)}
-              >
-                <span className="stepper-step-num">{s.step}</span>
-                <span className="stepper-step-name">{s.name}</span>
+    <section id="process" className="proof" aria-labelledby="process-title">
+      <div className="copy reveal">
+        <p className="h-m" id="process-title">
+          Building is about proof, not assumption.{' '}
+          <span className="grey">
+            Every Aoni product moves through nine stages, from a real problem to a release that has been tested where
+            it will be used.
+          </span>
+        </p>
+        <ol className="steps" aria-label="Development cycle">
+          {stages.map((s, i) => (
+            <li key={s.name}>
+              <button type="button" aria-current={i === current ? 'step' : undefined} onClick={() => setCurrent(i)}>
+                <span className="mono">{pad(i + 1)}</span>
+                {s.name}
               </button>
-            ))}
-          </div>
-
-          {/* Stage Detail Card */}
-          <div className="lifecycle-detail-panel">
-            <div className="lifecycle-panel-header">
-              <div className="panel-stage-badge">
-                <span className="panel-badge-step">CYCLE STAGE {lifecycleStages[selectedStage].step}</span>
-                <h3 className="panel-stage-name">{lifecycleStages[selectedStage].name}</h3>
-              </div>
-            </div>
-
-            <div className="lifecycle-panel-body">
-              <div className="panel-field">
-                <span className="panel-field-label">Focus & Approach</span>
-                <p className="panel-field-text">{lifecycleStages[selectedStage].focus}</p>
-              </div>
-              <div className="panel-field">
-                <span className="panel-field-label">Deliverable / Milestone</span>
-                <p className="panel-field-deliverable">{lifecycleStages[selectedStage].deliverable}</p>
-              </div>
-            </div>
-
-            <div className="lifecycle-panel-nav">
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={selectedStage === 0}
-                onClick={() => setSelectedStage((s) => Math.max(0, s - 1))}
-              >
-                ← Go Back
-              </button>
-              <span className="mono-tag">
-                STEP {selectedStage + 1} OF {lifecycleStages.length}
-              </span>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={selectedStage === lifecycleStages.length - 1}
-                onClick={() => setSelectedStage((s) => Math.min(lifecycleStages.length - 1, s + 1))}
-              >
-                Next Step →
-              </button>
-            </div>
-          </div>
+            </li>
+          ))}
+        </ol>
+        <a className="tile-btn accent" href="#contact">
+          Work with us <Arrow />
+        </a>
+      </div>
+      <div className="panel reveal" aria-live="polite">
+        {/* key forces a fresh fade when the stage changes */}
+        <img key={current} src={stage.img} alt="" style={{ objectPosition: stage.pos }} />
+        <span className="tag mono mark">
+          Stage {pad(current + 1)} · {stage.name}
+        </span>
+        <div className="note">
+          <span className="mono">Milestone</span>
+          <p>{stage.milestone}</p>
         </div>
       </div>
     </section>

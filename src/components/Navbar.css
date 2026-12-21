@@ -1,153 +1,94 @@
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-color: rgba(248, 249, 250, 0);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.navbar-scrolled {
-  background-color: rgba(248, 249, 250, 0.7);
-  border-bottom-color: var(--color-border-strong);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-}
-
-.navbar-inner {
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  opacity: 1;
+  gap: 24px;
+  padding: 22px var(--pad);
+  transition:
+    background-color 0.3s var(--ease),
+    padding 0.3s var(--ease);
 }
-
-.navbar-brand {
+.site-header.scrolled {
+  background: rgba(5, 5, 5, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.brand {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  text-decoration: none;
+  gap: 14px;
+  position: relative;
+  z-index: 61;
 }
-
-.navbar-logo {
+.brand img {
   height: 24px;
   width: auto;
-  object-fit: contain;
+  filter: brightness(0) invert(1);
 }
-
-.navbar-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  background-color: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xs);
+.brand .sub {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+  font: 500 11px/1.25 var(--mono);
+  text-transform: uppercase;
+  color: var(--dim);
 }
-
-.navbar-badge-text {
-  font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-text-secondary);
-}
-
-.navbar-nav {
+.nav {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: clamp(24px, 4vw, 64px);
+  font-size: 15px;
 }
-
-.navbar-links {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  list-style: none;
+.nav a:hover {
+  color: var(--accent-hover);
 }
-
-.navbar-link {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  transition: color var(--transition-fast);
-  padding: 6px 0;
+.nav .cta::after {
+  content: ' ↗';
+  color: var(--accent);
 }
-
-.navbar-link:hover {
-  color: var(--color-text-primary);
-}
-
-.navbar-actions {
-  display: flex;
-  align-items: center;
-}
-
-.navbar-toggle {
+.menu-btn {
   display: none;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xs);
-  padding: 8px;
+  background: none;
+  border: 0;
+  color: #fff;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
-  flex-direction: column;
-  gap: 4px;
 }
-
-.toggle-line {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background-color: var(--color-text-primary);
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+.menu-btn svg {
+  width: 22px;
+  height: 22px;
 }
-
-@media (max-width: 960px) {
-  .navbar-toggle {
-    display: flex;
+@media (max-width: 900px) {
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 61;
   }
-
-  .navbar-nav {
+  .nav {
     position: fixed;
-    top: 64px;
-    left: 0;
-    right: 0;
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    inset: 0;
+    background: var(--bg);
     flex-direction: column;
     align-items: flex-start;
-    padding: var(--space-4);
-    gap: var(--space-4);
-    display: none;
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+    justify-content: center;
+    padding: 0 var(--pad);
+    gap: 22px;
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s var(--ease),
+      visibility 0.25s;
   }
-
-  .navbar-nav.open {
-    display: flex;
-  }
-
-  .navbar-links {
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-    gap: var(--space-2);
-  }
-
-  .navbar-link {
-    display: block;
-    width: 100%;
-    padding: 8px 0;
-    font-size: 0.9375rem;
-  }
-
-  .navbar-actions {
-    width: 100%;
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .navbar-actions .btn {
-    width: 100%;
+  .nav.open {
+    opacity: 1;
+    visibility: visible;
   }
 }

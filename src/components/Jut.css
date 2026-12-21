@@ -1,0 +1,48 @@
+.jut {
+  display: flex;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.jut .copy {
+  flex: 1 1 420px;
+}
+.jut .copy h2 {
+  margin: 18px 0 24px;
+}
+.jut .copy .btns {
+  margin-top: 32px;
+}
+.jut .card {
+  flex: 1 1 420px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: #fff;
+  padding: clamp(28px, 4vw, 48px);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.jut .card .eyebrow {
+  color: var(--faint-dark);
+}
+.jut .trades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jut .trades li {
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.jut .who {
+  margin: 40px 0 0;
+  font-size: 15px;
+  color: var(--muted-dark);
+}
