@@ -113,7 +113,7 @@ export function DronesPage() {
               poster={overwatchSide}
               posterAlt="Overwatch VTOL prototype, 3D render"
               label="Overwatch VTOL, 3D model you can rotate"
-              azimuth={135}
+              azimuth={40}
               elevation={22}
               distance={2.4}
             />

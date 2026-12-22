@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { enhanceDroneMaterials } from './droneMaterials'
 
 type Props = {
   /** URL of a .glb file, e.g. /models/overwatch.glb */
@@ -120,7 +119,6 @@ export function ModelViewer({
       })
       vis.observe(el)
 
-      let disposeMaterials: (() => void) | undefined
       let frame = 0
       const tick = () => {
         frame = requestAnimationFrame(tick)
@@ -135,11 +133,15 @@ export function ModelViewer({
         vis.disconnect()
         reduce.removeEventListener('change', onMotionPref)
         controls.dispose()
-        disposeMaterials?.()
         envMap.dispose()
         pmrem.dispose()
         scene.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) obj.geometry.dispose()
+          if (!(obj instanceof THREE.Mesh)) return
+          obj.geometry.dispose()
+          for (const m of [obj.material].flat()) {
+            for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose()
+            m.dispose()
+          }
         })
         renderer.dispose()
         canvas.remove()
@@ -150,7 +152,12 @@ export function ModelViewer({
         (gltf) => {
           if (disposed) return
           const model = gltf.scene
-          disposeMaterials = enhanceDroneMaterials(THREE, model)
+          model.traverse((obj) => {
+            if (obj instanceof THREE.Mesh) {
+              obj.castShadow = true
+              obj.receiveShadow = true
+            }
+          })
           scene.add(model)
           const box = new THREE.Box3().setFromObject(model)
           const center = box.getCenter(new THREE.Vector3())
