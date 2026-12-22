@@ -57,7 +57,7 @@
   color: #fff;
   width: 44px;
   height: 44px;
-  cursor: url('/cursors/arrow-hover.svg') 4 3, pointer;
+  cursor: pointer;
 }
 .menu-btn svg {
   width: 22px;
