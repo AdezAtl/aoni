@@ -7,9 +7,10 @@ survive glTF export:
   Overwatch  - surveillance VTOL quad-plane: 2.15 m wingspan, twin carbon booms
                with four lift motors, rear pusher, solar cells on the wing,
                stabilised camera gimbal in the nose.
-  Response   - 450 mm rapid-response quad: carbon X frame, aerodynamic printed
-               canopy, FPV camera, GPS mast, top-mounted 6S pack, quick-release
-               payload pod underneath.
+  Response   - 10-inch long-range FPV quad on a 450 mm squashed-X carbon frame:
+               unibody arms, exposed flight stack on standoffs, tilted camera in a
+               carbon cage, strapped 6S pack, VTX and receiver antennas on a TPU
+               mount, GPS, and a compact payload release under the belly.
 
 How to run
 ----------
@@ -424,8 +425,7 @@ class Mats:
         self.alu = material('Machined aluminium', color=(0.72, 0.72, 0.74), metallic=1.0, roughness=0.25,
                             rough_img=brushed)
         self.steel = material('Steel', color=(0.55, 0.56, 0.58), metallic=1.0, roughness=0.3)
-        self.prop = material('Propeller - glass nylon', color=(0.018, 0.018, 0.02), roughness=0.4,
-                             coat=0.3, coat_rough=0.3)
+        self.prop = material('Propeller - glass nylon', color=(0.008, 0.008, 0.009), roughness=0.32)
         self.matte = material('Printed ASA', color=(0.035, 0.037, 0.04), roughness=0.78, rough_img=speckle)
         self.rubber = material('Rubber', color=(0.02, 0.02, 0.02), roughness=0.9)
         self.pcb = material('PCB', color=(0.02, 0.09, 0.05), roughness=0.4, metallic=0.2)
@@ -433,7 +433,7 @@ class Mats:
                             coat_rough=0.4, nrm_img=paint_n, nrm_strength=0.1)
         self.battery = material('6S LiPo wrap', col_img=tex_label('lipo_wrap', [(0.4, 0.5), (0.58, 0.62)]),
                                 roughness=0.35, coat=0.6, coat_rough=0.1)
-        self.strap = material('Battery strap', color=(0.06, 0.06, 0.07), roughness=0.85)
+        self.strap = material('Battery strap', color=(0.012, 0.012, 0.014), roughness=0.85)
         self.nav_red = material('Nav light red', color=(0.3, 0.0, 0.0), emission=(1, 0.05, 0.02),
                                 emission_strength=6, roughness=0.2)
         self.nav_green = material('Nav light green', color=(0.0, 0.3, 0.05), emission=(0.1, 1, 0.3),
@@ -920,126 +920,235 @@ def rounded_rect(w, h, r, seg=6):
 
 
 def build_response(mats, origin=(0, 0, 0)):
+    """10-inch long-range FPV quad on a 450 mm squashed-X carbon frame."""
     col = new_collection('Response')
     objs = []
-    diag = 0.45  # motor-to-motor diagonal
-    arm_len = diag / 2
-    z0 = 0.0
+    gap = material('Panel gap', color=(0.01, 0.01, 0.012), roughness=0.8)
+    tpu = material('TPU - Aoni orange', color=(0.62, 0.10, 0.02), roughness=0.62, rough_img=None)
+    pcb = mats.pcb
+    chip = material('IC package', color=(0.015, 0.015, 0.017), roughness=0.5)
+    copper = material('Copper / solder', color=(0.8, 0.55, 0.35), metallic=1.0, roughness=0.3)
+    wire_red = material('Silicone wire red', color=(0.45, 0.02, 0.02), roughness=0.55)
+    wire_blk = material('Silicone wire black', color=(0.02, 0.02, 0.02), roughness=0.55)
+    xt60 = material('XT60 yellow', color=(0.75, 0.55, 0.02), roughness=0.45)
+    prop_orange = material('Prop - orange', color=(0.62, 0.07, 0.0), roughness=0.38)
 
-    # Stack plates: carbon bottom and top plates with lightening holes.
-    for name, z, t in (('Bottom plate', z0, 0.004), ('Top plate', z0 + 0.042, 0.0025)):
-        p = plate_outline(rounded_rect(0.115, 0.15, 0.02), t, z, col, name, mats.carbon)
-        for hx, hy in ((0, 0.04), (0, -0.04)):
-            cut = prim('cyl', col, 'hole', vertices=32, radius=0.014, depth=0.02, location=(hx, hy, z))
-            boolean(p, cut)
-        bevel(p, 0.0008, 1, 30)
-        objs.append(p)
+    # Motor positions: squashed X, 450 mm motor-to-motor diagonal.
+    mx, my = 0.172, 0.142
+    motors = [(-mx, -my, 1), (mx, -my, -1), (-mx, my, -1), (mx, my, 1)]  # front-left, front-right, rear...
+    t_bot, t_top, stand = 0.006, 0.0025, 0.032
+    z_top = t_bot + stand
 
-    # Arms: tapered carbon beams with slots, X layout, slight forward stretch.
-    for i, ang in enumerate((45, 135, 225, 315)):
-        a = math.radians(ang)
-        L = arm_len
-        w0, w1 = 0.034, 0.024
-        pts = [(0.03, -w0 / 2), (L, -w1 / 2), (L + 0.016, 0), (L, w1 / 2), (0.03, w0 / 2)]
-        arm = plate_outline(pts, 0.006, z0 + 0.004, col, f'Arm {i}', mats.carbon)
-        for t in (0.35, 0.6):
-            cut = prim('cube', col, 'slot', size=1, location=(0.03 + (L - 0.03) * t, 0, z0 + 0.007))
-            cut.scale = (0.035, 0.008, 0.02)
+    # Unibody bottom plate: centre body + four arms with round motor pads.
+    # Each piece is cut on its own, then joined (booleans on overlapping joined
+    # pieces are unreliable).
+    body = plate_outline(rounded_rect(0.064, 0.14, 0.012), t_bot, 0, col, 'Bottom plate', mats.carbon)
+    parts = [body]
+    for i, (x, y, _) in enumerate(motors):
+        L = math.hypot(x, y)
+        a = math.atan2(y, x)
+        w0, w1 = 0.026, 0.019
+        pts = [(0.02, -w0 / 2), (L - 0.012, -w1 / 2), (L - 0.012, w1 / 2), (0.02, w0 / 2)]
+        arm = plate_outline(pts, t_bot, 0, col, f'Arm {i}', mats.carbon)
+        for t in (0.42, 0.64):
+            cut = prim('cube', col, 'slot', size=1, location=(L * t, 0, t_bot / 2))
+            cut.scale = (L * 0.13, 0.0065, 0.03)
+            bevel(cut, 0.003, 3, 80)
+            apply_all(cut)
             boolean(arm, cut)
-        bevel(arm, 0.0012, 2, 30)
         arm.rotation_euler = (0, 0, a)
         bake_transform(arm)
-        objs.append(arm)
-        mx, my = math.cos(a) * L, math.sin(a) * L
-        spin = 1 if i % 2 == 0 else -1
-        objs.append(lift_unit(col, f'Rotor {i}', mats, (mx, my, z0 + 0.010), 0.127, 3, spin,
-                              accent=(i in (0, 3)), motor_r=0.019))
-        # arm LEDs under the motors: orange front, white rear
-        objs.append(prim('cube', col, f'Arm LED {i}', mats.nav_red if my < 0 else mats.nav_white, size=1,
-                         location=(mx * 0.85, my * 0.85, z0 + 0.0035), scale=(0.012, 0.006, 0.002)))
-        # landing legs (printed TPU) under each arm
-        leg = prim('cone', col, f'Leg {i}', mats.matte, vertices=16, radius1=0.006, radius2=0.01, depth=0.07,
-                   location=(mx * 0.62, my * 0.62, z0 - 0.035))
-        shade(leg, 40)
-        objs.append(leg)
-        foot = prim('sphere', col, f'Foot {i}', mats.rubber, segments=16, ring_count=8, radius=0.0075,
-                    location=(mx * 0.62, my * 0.62, z0 - 0.07))
-        objs.append(foot)
+        pad = prim('cyl', col, f'Motor pad {i}', mats.carbon, vertices=40, radius=0.0175, depth=t_bot,
+                   location=(0, 0, t_bot / 2))
+        for k in range(4):
+            bb = math.pi / 4 + k * math.pi / 2
+            cut = prim('cyl', col, 'bolt', vertices=12, radius=0.0016, depth=0.03,
+                       location=(math.cos(bb) * 0.0095, math.sin(bb) * 0.0095, t_bot / 2))
+            boolean(pad, cut)
+        cut = prim('cyl', col, 'shaft hole', vertices=20, radius=0.004, depth=0.03, location=(0, 0, t_bot / 2))
+        boolean(pad, cut)
+        pad.location = (x, y, 0)
+        bake_transform(pad)
+        parts += [arm, pad]
+    for o in parts:
+        bevel(o, 0.0007, 1, 30)
+        apply_all(o)
+    frame = join(parts, 'Frame')
+    objs.append(frame)
 
-    # Aerodynamic canopy over the stack (printed ASA, faceted but smoothed).
-    cst = [
-        (-0.110, 0.010, 0.010, 0.030, 2.0),
-        (-0.100, 0.060, 0.034, 0.030, 2.2),
-        (-0.075, 0.092, 0.052, 0.034, 2.6),
-        (-0.030, 0.104, 0.058, 0.036, 2.8),
-        (0.020, 0.106, 0.058, 0.036, 2.8),
-        (0.060, 0.096, 0.050, 0.034, 2.6),
-        (0.090, 0.070, 0.036, 0.032, 2.3),
-        (0.100, 0.010, 0.010, 0.030, 2.0),
-    ]
-    v, f = fuselage(cst, 40)
-    v = [(x, y, max(z, 0.026)) for x, y, z in v]  # flat bottom sits on the top plate
-    shell = mesh_object('Canopy', v, f, col, mats.paint_grey, sharp_angle=60)
-    subsurf(shell, 1)
-    objs.append(shell)
-    stripe = prim('cube', col, 'Canopy stripe', mats.accent, size=1, location=(0, -0.01, 0.0645))
-    stripe.scale = (0.012, 0.13, 0.003)
-    bevel(stripe, 0.0012, 2)
-    objs.append(stripe)
+    # Top plate with cut-outs, on aluminium standoffs.
+    top = plate_outline(rounded_rect(0.058, 0.132, 0.010), t_top, z_top, col, 'Top plate', mats.carbon)
+    for hy in (-0.03, 0.0, 0.03):
+        cut = prim('cube', col, 'cutout', size=1, location=(0, hy, z_top))
+        cut.scale = (0.03, 0.016, 0.02)
+        bevel(cut, 0.004, 2, 80)
+        apply_all(cut)
+        boolean(top, cut)
+    bevel(top, 0.0006, 1, 30)
+    objs.append(top)
+    for sx in (-0.022, 0.022):
+        for sy in (-0.055, 0.0, 0.055):
+            so = prim('cyl', col, 'Standoff', mats.motor_accent, vertices=6, radius=0.0032, depth=stand,
+                      location=(sx, sy, t_bot + stand / 2))
+            objs.append(so)
+            for z in (t_bot - 0.0012, z_top + t_top + 0.0012):
+                objs.append(prim('cyl', col, 'Screw', mats.steel, vertices=12, radius=0.0027, depth=0.0024,
+                                 location=(sx, sy, z)))
 
-    # FPV camera at the nose: housing, lens barrel, glass.
-    cam = prim('cube', col, 'FPV housing', mats.matte, size=1, location=(0, -0.112, 0.024))
-    cam.scale = (0.022, 0.02, 0.022)
-    bevel(cam, 0.003, 3)
-    objs.append(cam)
-    objs.append(prim('cyl', col, 'FPV barrel', mats.motor, vertices=32, radius=0.0085, depth=0.014,
-                     location=(0, -0.126, 0.024), rotation=(math.pi / 2 - 0.25, 0, 0)))
-    objs.append(prim('cyl', col, 'FPV glass', mats.lens, vertices=32, radius=0.0065, depth=0.002,
-                     location=(0, -0.1335, 0.022), rotation=(math.pi / 2 - 0.25, 0, 0)))
+    # Flight stack: ESC and flight controller boards with parts, big low-ESR capacitor.
+    for k, (z, name) in enumerate(((t_bot + 0.008, 'ESC'), (t_bot + 0.018, 'Flight controller'))):
+        board = prim('cube', col, name, pcb, size=1, location=(0, 0.012, z))
+        board.scale = (0.036, 0.036, 0.0016)
+        objs.append(board)
+        for (cx, cy, w, h) in ((0, 0.012, 0.009, 0.009), (-0.010, 0.002, 0.005, 0.004), (0.011, 0.022, 0.005, 0.006),
+                               (0.009, 0.001, 0.004, 0.003)) if k else ((-0.011, 0.002, 0.006, 0.006),
+                                                                        (0.011, 0.002, 0.006, 0.006),
+                                                                        (-0.011, 0.022, 0.006, 0.006),
+                                                                        (0.011, 0.022, 0.006, 0.006)):
+            c = prim('cube', col, 'IC', chip, size=1, location=(cx, cy, z + 0.0014))
+            c.scale = (w, h, 0.0012)
+            objs.append(c)
+        for (px, py) in ((-0.016, -0.004), (0.016, -0.004), (-0.016, 0.028), (0.016, 0.028)):
+            objs.append(prim('cyl', col, 'Pad', copper, vertices=10, radius=0.0018, depth=0.0006,
+                             location=(px, py, z + 0.0011)))
+    cap = prim('cyl', col, 'Capacitor', material('Capacitor sleeve', color=(0.02, 0.02, 0.025), roughness=0.4),
+               vertices=24, radius=0.0055, depth=0.02, location=(0.014, 0.05, t_bot + 0.007),
+               rotation=(math.pi / 2, 0, 0))
+    objs.append(cap)
+    objs.append(prim('cyl', col, 'Capacitor top', mats.alu, vertices=24, radius=0.005, depth=0.001,
+                     location=(0.014, 0.0605, t_bot + 0.007), rotation=(math.pi / 2, 0, 0)))
 
-    # 6S LiPo on top with two straps.
-    bat = prim('cube', col, '6S LiPo', mats.battery, size=1, location=(0, 0.01, 0.088))
-    bat.scale = (0.045, 0.11, 0.038)
+    # Motor leads along the arms to the ESC.
+    for (x, y, _) in motors:
+        for k, off in enumerate((-0.0025, 0, 0.0025)):
+            a = math.atan2(y, x)
+            nx, ny = -math.sin(a) * off, math.cos(a) * off
+            objs.append(tube(col, 'Motor lead', (x * 0.82 + nx, y * 0.82 + ny, t_bot + 0.0012),
+                             (x * 0.12 + nx, 0.012 + y * 0.12 + ny, t_bot + 0.007), 0.0009,
+                             [wire_red, wire_blk, gap][k], 8))
+
+    # Motors and 10-inch tri-blade props (orange props at the front for orientation).
+    for i, (x, y, spin) in enumerate(motors):
+        front = y < 0
+        m = motor(col, f'Motor {i}', mats, 0.0175, 0.024, accent=front, slots=9)
+        m.location = (x, y, t_bot)
+        objs.append(m)
+        p = propeller(col, f'Prop {i}', mats, 0.127, 3, spin=spin, hub=0.010, root_chord=0.022,
+                      tip_chord=0.012, pitch=16, accent=front)
+        if front:
+            p.data.materials[0] = prop_orange
+        p.location = (x, y, t_bot + 0.031)
+        p.rotation_euler = (0, 0, math.radians(20 + 40 * i))
+        objs.append(p)
+        # TPU arm guard under each motor pad
+        g = prim('cyl', col, f'Arm guard {i}', tpu, vertices=32, radius=0.019, depth=0.004,
+                 location=(x, y, -0.002))
+        bevel(g, 0.0015, 2)
+        objs.append(g)
+
+    # Camera cage: carbon side plates, tilted micro camera with TPU hood.
+    for sx in (-0.018, 0.018):
+        sp = plate_outline([(-0.058, 0), (-0.078, 0.006), (-0.078, 0.028), (-0.06, stand + 0.002), (-0.04, stand + 0.002),
+                            (-0.04, 0)], 0.002, 0, col, 'Cam plate', mats.carbon)
+        # plate_outline extrudes in Z: turn it to stand vertically along the Y/Z plane
+        sp.rotation_euler = (math.pi / 2, 0, -math.pi / 2)
+        sp.location = (sx - 0.001, 0, t_bot)
+        bake_transform(sp)
+        objs.append(sp)
+    tilt = math.radians(28)
+    cam_c = Vector((0, -0.064, t_bot + 0.018))
+    camb = prim('cube', col, 'FPV camera', chip, size=1, location=cam_c)
+    camb.scale = (0.019, 0.019, 0.019)
+    camb.rotation_euler = (-tilt, 0, 0)
+    bevel(camb, 0.0025, 3)
+    objs.append(camb)
+    d = Vector((0, -math.cos(tilt), math.sin(tilt)))
+    objs.append(tube(col, 'Lens barrel', cam_c + d * 0.009, cam_c + d * 0.02, 0.0072, mats.motor, 32))
+    objs.append(tube(col, 'Lens glass', cam_c + d * 0.0195, cam_c + d * 0.021, 0.0058, mats.lens, 32))
+    hood = prim('torus', col, 'Lens hood', tpu, major_radius=0.0082, minor_radius=0.0016, major_segments=32,
+                minor_segments=10, location=cam_c + d * 0.02)
+    hood.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    objs.append(hood)
+    objs.append(tube(col, 'Cam screw L', (-0.0195, cam_c.y, cam_c.z), (-0.009, cam_c.y, cam_c.z), 0.0016,
+                     mats.steel, 12))
+    objs.append(tube(col, 'Cam screw R', (0.009, cam_c.y, cam_c.z), (0.0195, cam_c.y, cam_c.z), 0.0016,
+                     mats.steel, 12))
+
+    # Battery: long 6S pack on a grip pad, two straps with orange buckles, XT60 lead to the rear.
+    zb = z_top + t_top
+    pad = prim('cube', col, 'Battery pad', mats.rubber, size=1, location=(0, 0.0, zb + 0.0008))
+    pad.scale = (0.04, 0.12, 0.0016)
+    objs.append(pad)
+    bh = 0.036
+    wrap = material('LiPo wrap - black', color=(0.012, 0.012, 0.014), roughness=0.3, coat=0.8, coat_rough=0.08)
+    bat = prim('cube', col, '6S LiPo', wrap, size=1, location=(0, -0.004, zb + 0.0016 + bh / 2))
+    bat.scale = (0.046, 0.150, bh)
     bevel(bat, 0.004, 3)
     objs.append(bat)
-    for y in (-0.025, 0.045):
-        s = prim('cube', col, 'Strap', mats.strap, size=1, location=(0, y, 0.088))
-        s.scale = (0.05, 0.016, 0.043)
-        bevel(s, 0.003, 2)
-        objs.append(s)
-
-    # GPS mast at the rear and two dipole antennas.
-    objs.append(tube(col, 'GPS mast', (0, 0.085, 0.045), (0, 0.105, 0.115), 0.003, mats.carbon))
-    gps = prim('cyl', col, 'GPS puck', mats.paint_grey, vertices=32, radius=0.018, depth=0.008,
-               location=(0, 0.107, 0.12))
-    bevel(gps, 0.003, 3)
-    objs.append(gps)
-    for sgn in (-1, 1):
-        objs.append(tube(col, f'Antenna {sgn}', (sgn * 0.03, 0.095, 0.03), (sgn * 0.07, 0.15, 0.06), 0.0022,
-                         mats.rubber))
-        objs.append(tube(col, f'Antenna tip {sgn}', (sgn * 0.07, 0.15, 0.06), (sgn * 0.078, 0.161, 0.066),
-                         0.0035, mats.gold))
-
-    # Quick-release payload pod under the frame (generic sealed capsule on a rail).
-    rail = prim('cube', col, 'Payload rail', mats.alu, size=1, location=(0, 0, -0.008))
-    rail.scale = (0.024, 0.12, 0.008)
-    bevel(rail, 0.0015, 2)
-    objs.append(rail)
-    pst = [(y, w, h, -0.05, 2.3) for y, w, h in (
-        (-0.10, 0.012, 0.012), (-0.09, 0.05, 0.05), (-0.06, 0.072, 0.07), (0.0, 0.078, 0.074),
-        (0.06, 0.072, 0.07), (0.09, 0.05, 0.05), (0.10, 0.012, 0.012))]
-    v, f = fuselage(pst, 40)
-    pod = mesh_object('Payload pod', v, f, col, mats.pod, sharp_angle=60)
-    subsurf(pod, 1)
-    objs.append(pod)
-    band = prim('cyl', col, 'Pod band', mats.accent, vertices=40, radius=1, depth=0.008, location=(0, 0.035, -0.05),
-                rotation=(math.pi / 2, 0, 0))
-    band.scale = (0.0395, 0.0375, 1)
-    bake_transform(band)
+    band = prim('cube', col, 'LiPo band', tpu, size=1, location=(0, -0.066, zb + 0.0016 + bh / 2))
+    band.scale = (0.0465, 0.012, bh + 0.0005)
+    bevel(band, 0.004, 3)
     objs.append(band)
-    for y in (-0.05, 0.05):
-        objs.append(prim('cube', col, 'Pod clamp', mats.alu, size=1, location=(0, y, -0.018),
-                         scale=(0.03, 0.01, 0.012)))
+    for y in (-0.04, 0.035):
+        s = prim('cube', col, 'Strap', mats.strap, size=1, location=(0, y, zb + bh / 2 - 0.001))
+        s.scale = (0.049, 0.014, bh + 0.006)
+        bevel(s, 0.002, 2)
+        objs.append(s)
+        bk = prim('cube', col, 'Strap buckle', tpu, size=1, location=(0.0255, y, zb + bh * 0.5))
+        bk.scale = (0.003, 0.022, 0.014)
+        bevel(bk, 0.001, 2)
+        objs.append(bk)
+    objs.append(text_mesh(col, 'Battery label', 'AONI  6S', 0.012, mats.paint_white,
+                          (0, -0.01, zb + 0.0016 + bh + 0.0004), (0, 0, math.pi / 2)))
+    ly = -0.004 + 0.075
+    objs.append(tube(col, 'Lead +', (0.006, ly, zb + 0.01), (0.008, 0.085, zb + 0.004), 0.0028, wire_red, 12))
+    objs.append(tube(col, 'Lead -', (-0.006, ly, zb + 0.01), (-0.004, 0.085, zb + 0.004), 0.0028, wire_blk, 12))
+    x = prim('cube', col, 'XT60', xt60, size=1, location=(0.002, 0.092, zb + 0.004))
+    x.scale = (0.016, 0.014, 0.008)
+    bevel(x, 0.0012, 2)
+    objs.append(x)
+
+    # Rear TPU mount: VTX antenna (stubby, angled up) and two receiver T-antennas.
+    mount = prim('cube', col, 'Rear antenna mount', tpu, size=1, location=(0, 0.071, z_top - 0.004))
+    mount.scale = (0.03, 0.014, 0.016)
+    bevel(mount, 0.003, 2)
+    objs.append(mount)
+    vb = Vector((0, 0.076, z_top + 0.004))
+    vd = Vector((0, math.sin(math.radians(35)), math.cos(math.radians(35))))
+    objs.append(tube(col, 'VTX coax', vb, vb + vd * 0.05, 0.0028, wire_blk, 16))
+    lolly = prim('cyl', col, 'VTX antenna', tpu, vertices=32, radius=0.011, depth=0.009, location=vb + vd * 0.056)
+    lolly.rotation_euler = vd.to_track_quat('Z', 'Y').to_euler()
+    bevel(lolly, 0.003, 3)
+    objs.append(lolly)
+    for sx in (-1, 1):
+        base = Vector((sx * 0.012, 0.074, z_top - 0.002))
+        dirv = Vector((sx * 0.55, 0.55, 0.62)).normalized()
+        tip = base + dirv * 0.06
+        objs.append(tube(col, 'RX antenna tube', base, base + dirv * 0.03, 0.0022, tpu, 12))
+        objs.append(tube(col, 'RX antenna', base + dirv * 0.03, tip, 0.0007, wire_blk, 8))
+        objs.append(tube(col, 'RX element', tip - Vector((0, 0, 0.006)), tip + Vector((0, 0, 0.012)), 0.0011,
+                         mats.paint_white, 8))
+
+    # GPS on a short mast at the rear, LED strip under the tail.
+    objs.append(tube(col, 'GPS mast', (0, 0.058, z_top + t_top), (0, 0.058, z_top + 0.03), 0.0025, mats.carbon, 12))
+    g = prim('cube', col, 'GPS', mats.paint_grey, size=1, location=(0, 0.058, z_top + 0.033))
+    g.scale = (0.02, 0.02, 0.006)
+    bevel(g, 0.002, 2)
+    objs.append(g)
+    led = prim('cube', col, 'Tail LEDs', mats.nav_red, size=1, location=(0, 0.071, 0.0005))
+    led.scale = (0.03, 0.004, 0.002)
+    objs.append(led)
+
+    # Payload release under the belly: slim rail with a compact servo release (rated 1 kg).
+    rail = prim('cube', col, 'Payload rail', mats.alu, size=1, location=(0, 0.012, -0.004))
+    rail.scale = (0.016, 0.09, 0.005)
+    bevel(rail, 0.001, 2)
+    objs.append(rail)
+    rel = prim('cube', col, 'Release unit', mats.matte, size=1, location=(0, 0.012, -0.013))
+    rel.scale = (0.024, 0.04, 0.012)
+    bevel(rel, 0.002, 2)
+    objs.append(rel)
+    objs.append(tube(col, 'Release pin', (0, -0.005, -0.019), (0, 0.03, -0.019), 0.0015, mats.steel, 12))
 
     finalize(objs, 0.45)
     root = bpy.data.objects.new('Response', None)
@@ -1079,7 +1188,7 @@ def studio(scene, target, dist, samples=96, dark=True, floor_z=-0.2):
     area('Fill', t + Vector((-dist * 0.9, -dist * 0.2, dist * 0.4)), 14 * dist ** 2, dist * 1.2,
          (0.85, 0.9, 1))
     area('Rim', t + Vector((-dist * 0.2, dist * 0.9, dist * 0.5)), 60 * dist ** 2, dist * 0.5,
-         (1.0, 0.55, 0.3))
+         (1.0, 0.82, 0.7))
     floor = prim('cube', scene.collection, 'Floor', size=1, location=(t.x, t.y, floor_z - 0.005))
     floor.scale = (40, 40, 0.01)
     fm = material('Floor', color=(0.02, 0.02, 0.022) if dark else (0.8, 0.79, 0.77), roughness=0.55)
@@ -1095,7 +1204,7 @@ def studio(scene, target, dist, samples=96, dark=True, floor_z=-0.2):
     scene.render.film_transparent = True
     scene.render.image_settings.color_mode = 'RGBA'
     scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.look = 'AgX - Punchy'
     return floor
 
 
@@ -1161,7 +1270,7 @@ def main():
         if name == 'overwatch':
             target, shots = (0, 0.1, 0.05), [('hero', 35, 18, 3.4), ('side', 90, 4, 3.3), ('top', 20, 70, 3.3)]
         else:
-            target, shots = (0, 0, 0.03), [('front', 30, 16, 1.0), ('top', 15, 65, 1.0)]
+            target, shots = (0, 0, 0.025), [('front', 32, 18, 0.95), ('top', 15, 65, 0.95)]
         zmin = min((o.matrix_world @ Vector(c)).z for o in root.children_recursive if o.type == 'MESH'
                    for c in o.bound_box)
         studio(scene, target, 3 if name == 'overwatch' else 1, opts['samples'], floor_z=zmin)
