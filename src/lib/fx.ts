@@ -51,13 +51,16 @@ export function startFx(): () => void {
     tx = e.clientX
     ty = e.clientY
     glow.classList.add('on')
+    // Only the button under (or right beside) the pointer moves, and only a
+    // few pixels, so stacked buttons never slide into each other.
     for (const m of magnets) {
       const r = m.getBoundingClientRect()
-      const dx = e.clientX - (r.left + r.width / 2)
-      const dy = e.clientY - (r.top + r.height / 2)
-      const reach = Math.max(r.width, r.height) * 0.9
-      if (Math.abs(dx) < reach && Math.abs(dy) < reach) {
-        m.style.transform = `translate(${dx * 0.12}px, ${dy * 0.18}px)`
+      const near =
+        e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12
+      if (near) {
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+        m.style.transform = `translate(${(dx * 6).toFixed(1)}px, ${(dy * 3).toFixed(1)}px)`
       } else if (m.style.transform) {
         m.style.transform = ''
       }

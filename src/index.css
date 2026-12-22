@@ -343,3 +343,22 @@ h4 {
     background 0.25s,
     color 0.25s;
 }
+
+/* Orange pointer on computers with a mouse or trackpad. */
+@media (pointer: fine) {
+  html {
+    cursor: url('/cursors/arrow.svg') 4 3, auto;
+  }
+  a,
+  button,
+  [role='button'],
+  label,
+  select,
+  summary {
+    cursor: url('/cursors/arrow-hover.svg') 4 3, pointer;
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='submit']),
+  textarea {
+    cursor: text;
+  }
+}
