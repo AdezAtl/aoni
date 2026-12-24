@@ -3,13 +3,16 @@ import { Footer } from '../components/Footer'
 import { ROUTES } from '../lib/contact'
 import { useReveal } from '../lib/useReveal'
 import { ModelViewer } from './ModelViewer'
-import heroOverwatch from '../assets/security/hero-overwatch.webp'
+import heroWide from '../assets/security/overwatch-hero.webp'
+import heroFlight from '../assets/security/overwatch-flight.webp'
 import overwatchSide from '../assets/security/overwatch-side.webp'
-import overwatchTop from '../assets/security/overwatch-top.webp'
+import overwatchLift from '../assets/security/overwatch-lift.webp'
+import overwatchWing from '../assets/security/overwatch-wing.webp'
 import responseFront from '../assets/security/response-front.webp'
-import responseTop from '../assets/security/response-top.webp'
 import lab from '../assets/security/lab.jpg'
 import { Arrow } from '../components/Arrow'
+import { PartsTour } from './PartsTour'
+import { overwatchParts, responseParts } from './parts'
 import './Security.css'
 
 // Public page: overview and headline figures only, labelled as design targets.
@@ -56,7 +59,15 @@ export function DronesPage() {
       />
       <main id="main">
         <section className="drone-hero" aria-labelledby="t">
-          <img className="craft" src={heroOverwatch} alt="Overwatch VTOL prototype, 3D render" fetchPriority="high" />
+          <picture>
+            <source media="(min-width: 901px)" srcSet={heroWide} />
+            <img
+              className="scene"
+              src={heroFlight}
+              alt="Overwatch in flight over green hills, 3D render"
+              fetchPriority="high"
+            />
+          </picture>
           <div className="glass">
             <span className="mono mark accent">Aoni Security Systems</span>
             <h1 id="t">
@@ -120,6 +131,13 @@ export function DronesPage() {
           </div>
         </section>
 
+        <PartsTour
+          id="overwatch-parts"
+          label="Overwatch, part by part"
+          heading="Built to stay up and keep looking."
+          parts={overwatchParts}
+        />
+
         <section id="response" className="platform light rev" aria-labelledby="rs">
           <div className="txt reveal">
             <span className="mono mark accent">Platform 02 · Response</span>
@@ -154,6 +172,14 @@ export function DronesPage() {
           </div>
         </section>
 
+        <PartsTour
+          id="response-parts"
+          label="Response, part by part"
+          heading="Simple parts, easy to reach."
+          parts={responseParts}
+          light
+        />
+
         <section id="built" className="built" aria-labelledby="built-title">
           <h2 id="built-title" className="h-l reveal">
             Engineered for the ground we stand on.
@@ -167,16 +193,16 @@ export function DronesPage() {
                 <span>Foam-core, fibreglass and glass-epoxy airframes, repairable in the field.</span>
               </figcaption>
             </figure>
-            <figure className="reveal render">
-              <img src={responseTop} alt="" loading="lazy" />
+            <figure className="reveal">
+              <img src={overwatchLift} alt="Lift motor and propeller, 3D render" loading="lazy" />
               <figcaption>
                 <span className="mono">02 · Noise</span>
                 <b>Quiet by design</b>
                 <span>Large, slow-turning propellers keep noise low.</span>
               </figcaption>
             </figure>
-            <figure className="reveal render accent">
-              <img src={overwatchTop} alt="" loading="lazy" />
+            <figure className="reveal">
+              <img src={overwatchWing} alt="Solar cells on the wing, 3D render" loading="lazy" />
               <figcaption>
                 <span className="mono">03 · Power</span>
                 <b>Sun-assisted endurance</b>

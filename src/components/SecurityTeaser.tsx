@@ -1,4 +1,4 @@
-import overwatch from '../assets/security/hero-overwatch.webp'
+import overwatch from '../assets/security/overwatch-flight.webp'
 import { ROUTES } from '../lib/contact'
 import { Arrow } from './Arrow'
 import './SecurityTeaser.css'
@@ -52,7 +52,7 @@ export function SecurityTeaser() {
             </a>
           </div>
         </div>
-        <img className="craft reveal" src={overwatch} alt="Overwatch vertical take-off drone prototype" loading="lazy" />
+        <img className="craft reveal" src={overwatch} alt="Overwatch vertical take-off drone in flight, 3D render" loading="lazy" />
         <div className="chips reveal">
           <span className="chip mono">Vertical take-off</span>
           <span className="chip mono">3.5h endurance target</span>

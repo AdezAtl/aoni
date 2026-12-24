@@ -1,0 +1,147 @@
+/* Part-by-part tour: the picture follows the text */
+.tour {
+  padding: clamp(80px, 9vw, 130px) 0 clamp(60px, 7vw, 100px);
+  background: var(--bg);
+  overflow-x: clip;
+}
+.tour.light {
+  background: var(--paper);
+  color: #0a0a0b;
+}
+.tour-head {
+  padding: 0 var(--pad);
+}
+.tour-head h2 {
+  margin-top: 20px;
+  max-width: 900px;
+  font-size: clamp(36px, 4.4vw, 66px);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.tour-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+}
+.tour.light .tour-body {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+.tour-stage {
+  grid-row: 1;
+  grid-column: 2;
+}
+.tour.light .tour-stage {
+  grid-column: 1;
+}
+.tour-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 88px 0 24px;
+}
+.tour-frame img {
+  position: absolute;
+  top: 88px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 112px);
+  object-fit: cover;
+  border-radius: 18px 0 0 18px;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 1.4s var(--ease);
+}
+.tour.light .tour-frame img {
+  border-radius: 0 18px 18px 0;
+}
+.tour-frame img.on {
+  opacity: 1;
+  transform: none;
+}
+.tour-count {
+  position: absolute;
+  right: 28px;
+  bottom: 48px;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.tour-steps {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tour.light .tour-steps {
+  grid-column: 2;
+}
+.tour-steps li {
+  display: flex;
+  align-items: center;
+  min-height: 92svh;
+  padding: 0 clamp(28px, 3.4vw, 56px) 0 var(--pad);
+  opacity: 0.28;
+  transition: opacity 0.5s var(--ease);
+}
+.tour.light .tour-steps li {
+  padding: 0 var(--pad) 0 clamp(28px, 3.4vw, 56px);
+}
+.tour-steps li.on {
+  opacity: 1;
+}
+.tour-steps li > img {
+  display: none;
+}
+.tour-steps .mono {
+  color: var(--accent-hover);
+}
+.tour.light .tour-steps .mono {
+  color: #b23c10;
+}
+.tour-steps h3 {
+  margin: 16px 0 16px;
+  font-size: clamp(28px, 2.7vw, 42px);
+  line-height: 1.08;
+  font-weight: 600;
+}
+.tour-steps p {
+  margin: 0;
+  max-width: 420px;
+  color: #a5a49f;
+}
+.tour.light .tour-steps p,
+.tour.light .fine {
+  color: #5f5e59;
+}
+.tour-note {
+  padding: 0 var(--pad);
+}
+
+@media (max-width: 900px) {
+  .tour-stage {
+    display: none;
+  }
+  .tour-body,
+  .tour.light .tour-body {
+    display: block;
+    margin-top: 40px;
+  }
+  .tour-steps li,
+  .tour.light .tour-steps li {
+    display: block;
+    min-height: 0;
+    padding: 0 0 56px;
+    opacity: 1;
+  }
+  .tour-steps li > img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .tour-steps li > div {
+    padding: 24px var(--pad) 0;
+  }
+}

@@ -50,11 +50,12 @@ export function ModelViewer({
     let cleanup: (() => void) | undefined
 
     async function mount(el: HTMLDivElement) {
-      const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+      const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }, { MeshoptDecoder }] = await Promise.all([
         import('three'),
         import('three/addons/loaders/GLTFLoader.js'),
         import('three/addons/controls/OrbitControls.js'),
         import('three/addons/environments/RoomEnvironment.js'),
+        import('three/addons/libs/meshopt_decoder.module.js'),
       ])
       if (disposed) return
 
@@ -147,7 +148,8 @@ export function ModelViewer({
         canvas.remove()
       }
 
-      new GLTFLoader().load(
+      // The models are meshopt-compressed to keep downloads small.
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
         src,
         (gltf) => {
           if (disposed) return

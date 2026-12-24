@@ -43,13 +43,6 @@
 .product:hover .media img {
   transform: scale(1.03);
 }
-.product.dark .media {
-  background: radial-gradient(80% 70% at 50% 55%, #34353a, #121214 75%);
-}
-.product.dark .media img {
-  object-fit: contain;
-  padding: 8% 4%;
-}
 .product .body {
   padding: 24px;
   display: grid;

@@ -1,5 +1,5 @@
 import jutPhones from '../assets/jut-phones.jpg'
-import responseFront from '../assets/security/response-front.webp'
+import responseFrame from '../assets/security/response-frame.webp'
 import { JUT_WAITLIST_URL, ROUTES } from '../lib/contact'
 import './Products.css'
 
@@ -25,7 +25,7 @@ export function Products() {
         </a>
         <a className="product dark reveal" href={ROUTES.drones}>
           <div className="media">
-            <img src={responseFront} alt="Response quadcopter prototype" loading="lazy" />
+            <img src={responseFrame} alt="Response quadcopter prototype, 3D render" loading="lazy" />
           </div>
           <div className="body">
             <span className="mono">Aoni Security · Hardware</span>

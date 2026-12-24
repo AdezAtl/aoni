@@ -25,7 +25,8 @@ npm run preview  # serve dist/ locally
 - `src/index.css`: design tokens (colours, type, pills, tiles, forms) shared by every page.
 - `src/components/`: main-site sections, each with its own CSS. `Navbar` and `Footer` are shared with the sub-site.
 - `src/security/`: the drone sub-site. `ModelViewer.tsx` shows a still render, then loads three.js and the model only when it scrolls into view.
-- `public/models/*.glb`: the two drone models (propellers fixed onto the motors).
+- `src/security/parts.ts`: the text and matching picture for each step of the part-by-part tours (`PartsTour.tsx`).
+- `public/models/*.glb`: the two drone models, meshopt-compressed.
 - `src/lib/contact.ts`: email, phone, WhatsApp, JUT link and page URLs in one place.
 
 ## Style
